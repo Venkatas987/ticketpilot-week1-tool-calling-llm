@@ -19,3 +19,9 @@ env/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Runtime logs & generated RAG embedding cache
+logs/
+*.jsonl
+policy_embeddings_cache.json
+docs/screenshots/jket.pdf

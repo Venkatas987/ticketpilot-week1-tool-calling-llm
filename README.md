@@ -1,214 +1,184 @@
-# TicketPilot — Week 1: AI-Powered Order Status Assistant
+# TicketPilot — Support Ticket Triage Agent (Weeks 1–4 Complete)
 
-**SkillMe AI Engineer Internship — Week 1 Milestone**  
+**SkillMe AI Engineer Internship — Full 4-Week Milestone Repository**  
 **GitHub Repository:** [https://github.com/Venkatas987/ticketpilot-week1-tool-calling-llm](https://github.com/Venkatas987/ticketpilot-week1-tool-calling-llm)
 
-TicketPilot is a Python + Google Gemini API Order Status Assistant that demonstrates **genuine LLM function/tool calling**. Instead of guessing shipping updates, Gemini decides when to call a real Python function (`lookup_order_status`), requests execution with structured JSON arguments, receives the function's output, and generates a grounded natural-language answer.
+TicketPilot is an end-to-end AI support ticket triage system built with **Python**, **Google Gemini API (`google-genai 3.0.0`)**, **RAG (`gemini-embedding-001` + cosine similarity + SHA-256 JSON cache)**, **FastAPI**, **automated ground-truth evaluation**, and **safety guardrails**.
 
-> **Disclaimer:** All order records in `tools.py` are fictional demonstration data. There are no real customer orders, live shipping integrations, or production deployments in this Week 1 project.
+> **Disclaimer:** All order records, tickets, and policy files are fictional demonstration data. There are no real customer orders, live shipping integrations, or production deployments in this project.
 
 ---
 
-## 1. Problem Statement
+## 4-Week Milestone Overview
 
-Standard chatbots rely only on their training data and cannot safely answer database-backed questions like *"Where is my order A123?"*—if forced to reply without tools, they risk hallucinating fake tracking information.
+| Week | Milestone | Key Deliverables | Status |
+|---|---|---|---|
+| **Week 1** | First Tool-Calling LLM Call | `main.py`, `lookup_order_status()`, `config.py`, `--self-test` (`13/13`) | Complete |
+| **Week 2** | Multi-Tool Triage Agent | `tickets.json` (12 tickets), `classify_ticket_category`, `check_refund_eligibility`, `escalate_to_human`, `max_rounds=5` safety cap, tie-break fix | Complete |
+| **Week 3** | RAG for Policy-Grounded Replies | 5 policy `.txt` docs, `rag.py` (`chunk_text`, SHA-256 JSON cache, cosine similarity, `search_policy_docs`), `top_k=1` vs `top_k=3` sensitivity | Complete |
+| **Week 4** | API, Evals & Guardrails | `api.py` (`GET /health`, `POST /triage`, `POST /triage/batch`), JSONL logging, `eval_tickets.json` (12 tickets), `evaluate.py` (`12/12 = 100.0%`), zero-tool guardrail | Complete |
 
-## 2. Project Objectives
+---
 
-- Connect securely to Google's Gemini API using the official `google-genai` SDK.
-- Declare a structured JSON tool schema for `lookup_order_status(order_id: str) -> dict`.
-- Demonstrate genuine model-initiated tool calling (never hardcoding or mocking tool execution).
-- Return honest `"Order not found"` answers for unknown orders.
-- Answer general greetings naturally **without** unnecessary tool calls.
-- Protect API keys using environment variables, `.gitignore`, and secret-safe error formatting.
-
-## 3. Technologies Used
-
-- **Python 3.10+** (verified on Python `3.12.5`)
-- **Google Gen AI Python SDK** (`google-genai >= 1.0.0`, verified on `3.0.0`)
-- **Gemini Model:** `gemini-3.5-flash-lite` (supports native function calling)
-- **python-dotenv** (`>= 1.0.0`, loaded with `override=False`)
-- **JSON Schema** (`types.FunctionDeclaration` with `parameters_json_schema`)
-- **Git & GitHub**
-
-## 4. Architecture & Workflow
+## Architecture
 
 ```mermaid
 flowchart TD
-    A["Customer Query"] --> B["config.py loads API key & model"]
-    B --> C["main.py sends query + FunctionDeclaration to Gemini"]
-    C --> D{"Did Gemini return a function_call?"}
-    D -->|"No (general question)"| E["Return direct natural-language reply"]
-    D -->|"Yes (lookup_order_status)"| F["Log raw tool call (name + JSON args)"]
-    F --> G["Python executes tools.lookup_order_status(order_id)"]
-    G --> H["Log structured dict result"]
-    H --> I["Send FunctionResponse (role='user') back to Gemini"]
-    I --> J["Gemini generates grounded final response"]
+    A["Ticket (CLI / POST /triage / /triage/batch)"] --> B["Pydantic Validation & Secret-Safe Config"]
+    B --> C["triage_ticket() — Multi-Round Gemini Loop (max_rounds=5)"]
+    C --> D["classify_ticket_category"]
+    C --> E["lookup_order_status"]
+    C --> F["check_refund_eligibility"]
+    C --> G["search_policy_docs (RAG + SHA-256 Cache)"]
+    C --> H["escalate_to_human"]
+    D & E & F & G & H --> I["Guardrails: Low Confidence / Policy-Without-RAG"]
+    I --> J["JSON Response + [chunk_id] Citations + JSONL Log"]
 ```
 
-## 5. Function-Calling Explanation
+---
 
-A **tool call** (function call) is a structured request returned by an LLM specifying:
-1. **Function name** — e.g., `lookup_order_status`
-2. **Arguments** — e.g., `{"order_id": "A123"}`
-
-The LLM **does not run Python directly**. `main.py` inspects the model's request, executes the matching local Python function, and returns the structured JSON result in `types.Content(role="user", parts=[types.Part.from_function_response(...)])` so Gemini can generate an accurate final reply.
-
-## 6. Python Tool Explanation
-
-Defined in `tools.py` with the exact signature:
-
-```python
-lookup_order_status(order_id: str) -> dict
-```
-
-- Searches `ORDER_DATABASE`, a fictional demonstration dictionary of **6 fake orders** (`A123`–`F303`) covering distinct statuses (`Shipped`, `Out for Delivery`, `Processing`, `Delivered`, `Delayed`, `Cancelled`).
-- Normalizes casing and whitespace (`"  c789  "` → `"C789"`).
-- Returns `{"found": True, "order": {...}}` when found.
-- Returns `{"found": False, "error": "Order not found", ...}` when missing.
-- Safely handles empty, whitespace-only, or non-string inputs with `{"found": False, "error": "Invalid order ID", ...}`.
-
-## 7. Project Structure
+## Project Structure
 
 ```text
 ticketpilot-week1/
-├── main.py              # Gemini client, tool declaration, tool-calling loop & --self-test
-├── tools.py             # 6 fictional orders + lookup_order_status(order_id: str) -> dict
-├── config.py            # load_dotenv(override=False) & secret-safe config validation
-├── .env.example         # Safe placeholder template (committed)
-├── .gitignore           # Blocks .env, .env.*, __pycache__/, and virtual environments
-├── requirements.txt     # google-genai, python-dotenv
-├── README.md            # Complete project documentation
-└── docs/
-    └── screenshots/     # 5 evidence PNGs from live stdout and real disk layout
-        ├── 01-project-structure.png
-        ├── 02-gemini-tool-calling.png
-        ├── 03-python-tool-execution.png
-        ├── 04-unknown-order-handling.png
-        └── 05-no-unnecessary-tool-call.png
+├── main.py                      # Week 1 tool-calling demo + --self-test (13/13)
+├── tools.py                     # 6 fake orders, classifier, refund check & escalation
+├── config.py                    # load_dotenv(override=False), secret-safe validation
+├── tickets.json                 # 12 fictional support tickets (Week 2/3 batch)
+├── triage_agent.py              # Shared multi-tool + RAG + guardrail agent engine
+├── rag.py                       # chunk_text, cached Gemini embeddings & cosine retrieval
+├── api.py                       # FastAPI wrapper (/health, /triage, /triage/batch)
+├── eval_tickets.json            # 12 ground-truth evaluation tickets (Week 4)
+├── evaluate.py                  # Automated eval suite + API & guardrail checks
+├── policies/                    # 5 concrete fictional policy .txt documents
+│   ├── refund_policy.txt
+│   ├── shipping_policy.txt
+│   ├── escalation_policy.txt
+│   ├── warranty_and_returns.txt
+│   └── billing_and_disputes.txt
+├── .env.example                 # Safe placeholder template
+├── .gitignore                   # Excludes .env, logs/, *.jsonl, cache & __pycache__
+├── requirements.txt             # google-genai, dotenv, numpy, fastapi, uvicorn, pydantic, httpx
+├── README.md
+└── docs/screenshots/            # 11 verbatim evidence PNGs (Weeks 1–4)
 ```
 
-## 8. Installation Instructions
+---
+
+## Setup & Configuration
 
 ```bash
 git clone https://github.com/Venkatas987/ticketpilot-week1-tool-calling-llm.git
 cd ticketpilot-week1-tool-calling-llm
 python -m venv .venv
-# Windows PowerShell:
-.venv\Scripts\Activate.ps1
-# macOS/Linux:
-# source .venv/bin/activate
+.venv\Scripts\Activate.ps1   # Windows PowerShell
 pip install -r requirements.txt
 ```
 
-## 9. Gemini API Key Setup
+Set `GEMINI_API_KEY` in your environment **or** copy `.env.example` to `.env` and replace `paste_your_gemini_api_key_here`. (`config.py` uses `load_dotenv(override=False)`, so existing system env vars are never overwritten.)
 
-1. Generate a free API key from [Google AI Studio](https://aistudio.google.com/apikey).
-2. Set `GEMINI_API_KEY` in your system environment **or** copy `.env.example` to `.env`:
-   ```bash
-   cp .env.example .env
-   ```
-   and replace `paste_your_gemini_api_key_here` with your real key.
-3. Optional: set `GEMINI_MODEL` to override the default (`gemini-3.5-flash-lite`).
+---
 
-*Note:* `config.py` uses `load_dotenv(dotenv_path=PROJECT_ENV_PATH, override=False)`, so an existing system `GEMINI_API_KEY` environment variable is never overwritten.
+## How to Run Each Week
 
-## 10. Execution Instructions
-
-Run the 4 built-in live Gemini demo queries:
-
+### Week 1 — Single-Tool Calling & Self-Tests
 ```bash
-python main.py
-```
-
-Pass a custom query:
-
-```bash
+python main.py --self-test                 # 13/13 offline & secret-safe checks
+python main.py                             # 4 live Gemini queries
 python main.py "Where is my order A123?"
 ```
 
-Run the reproducible offline self-test suite (no API key or network required):
-
+### Week 2 — Multi-Tool Triage Agent
 ```bash
-python main.py --self-test
+python triage_agent.py --test-cap          # Verifies max_rounds=5 safety cap halts & escalates
+python triage_agent.py --test-prompt-fix   # Demonstrates bug > billing tie-break fix
+python triage_agent.py --week2             # 12-ticket live batch without RAG
 ```
 
-## 11. Example Outputs
-
-### Known Order (`A123`)
-```text
-[STAGE 1 - CUSTOMER QUERY] Where is my order A123?
-[STAGE 2 - GEMINI REQUEST] Sending conversation to 'gemini-3.5-flash-lite' (step 1)...
-[STAGE 3 - RAW TOOL CALL] name='lookup_order_status', args={"order_id": "A123"}
-[STAGE 4 - PYTHON TOOL RESULT] {
-  "found": true,
-  "order": {
-    "order_id": "A123",
-    "customer_name": "Rahul",
-    "product": "Laptop",
-    "status": "Shipped",
-    "estimated_delivery": "30 December 2026"
-  }
-}
-[STAGE 2 - GEMINI REQUEST] Sending conversation to 'gemini-3.5-flash-lite' (step 2)...
-[STAGE 5 - FINAL RESPONSE]
-Hello Rahul! Your order for the **Laptop** (Order ID: A123) has been **Shipped** and is estimated to be delivered by **30 December 2026**. Let me know if you need help with anything else!
+### Week 3 — Policy RAG & Sensitivity Check
+```bash
+python rag.py                              # Builds/reuses SHA-256 embedding cache + top_k=1 vs 3
+python triage_agent.py --week3             # 12-ticket live batch with cited policy chunks
 ```
 
-### Unknown Order (`XYZ999`)
-```text
-[STAGE 1 - CUSTOMER QUERY] Where is order XYZ999?
-[STAGE 3 - RAW TOOL CALL] name='lookup_order_status', args={"order_id": "XYZ999"}
-[STAGE 4 - PYTHON TOOL RESULT] {
-  "found": false,
-  "error": "Order not found",
-  "order_id": "XYZ999",
-  "message": "Order 'XYZ999' was not found in the system."
-}
-[STAGE 5 - FINAL RESPONSE]
-I couldn't find an order with the ID **XYZ999** in our system. Could you please double-check your order ID and let me know?
+### Week 4 — FastAPI Server & Evaluation Suite
+```bash
+uvicorn api:app --reload                   # Serves GET /health, POST /triage, POST /triage/batch
+python evaluate.py                         # 12-ticket eval + API 422 + guardrail + live POST /triage
 ```
 
-### General Greeting (`Hello, how are you?`)
-```text
-[STAGE 1 - CUSTOMER QUERY] Hello, how are you?
-[STAGE 3 - TOOL DECISION] No tool call needed; answering directly.
-[STAGE 5 - FINAL RESPONSE]
-Hello! I'm doing well, thank you for asking. How can I help you today?
-```
+---
 
-## 12. Test Results
+## Verified Results
 
-- **Offline Self-Tests (`python main.py --self-test`):** **13 passed, 0 failed** (valid IDs `A123`/`B456`, normalization `'  c789  '`, unknown ID `XYZ999`, empty/whitespace/non-string IDs, secret-masked `401`/`429`/`404`/connection/runtime errors, and isolated failing-client path).
-- **Live Gemini Tests (`python main.py`):** **4/4 passed** (`A123`, `B456`, `XYZ999`, and `Hello, how are you?`).
+### Week 1
+- Offline self-tests: **`13 passed, 0 failed`**
+- Live Gemini tests: **`4/4 passed`** (`A123`, `B456`, `XYZ999` → honest `"Order not found"`, `"Hello, how are you?"` → no tool call)
 
-## 13. Security Practices
+### Week 2
+- Batch run (`--week2`): **`12 tickets | 12 multi-tool | 0 used RAG | 6 escalated | ESCALATION_LOG=6`**
+- Safety cap (`--test-cap`): **`[PASS]`** stopped looping model at round `5` with `[SAFETY CAP WARNING]` and escalated.
+- Tie-break fix (`--test-prompt-fix`): `"Checkout crashes with HTTP 500 during payment..."` correctly classified as **`bug`** (`high` confidence) instead of `billing`.
 
-- API keys are loaded strictly from environment variables / local `.env` with `override=False`.
-- `.env` is excluded in `.gitignore`; only `.env.example` (placeholder text) is committed.
-- `format_safe_error()` strips raw exception details and request headers so secrets are never printed.
-- Tool arguments are validated inside `lookup_order_status()` before lookup.
-- All order data is 100% synthetic demonstration data.
+### Week 3
+- Embedding cache (`rag.py` with `gemini-embedding-001`, 3072-dim vectors):
+  - Cold run: `{'cache_hits': 0, 'api_embeds': 21, 'total_chunks': 21}`
+  - Second run: **`{'cache_hits': 21, 'api_embeds': 0, 'total_chunks': 21}`** (zero re-embedding)
+  - After refund chunk-split fix: `{'cache_hits': 19, 'api_embeds': 7, 'total_chunks': 26}` → next run **`{'cache_hits': 26, 'api_embeds': 0, 'total_chunks': 26}`**
+- Batch run (`--week3`): **`12 tickets | 12 multi-tool | 9 used RAG | 7 escalated`**
+- Honest uncertainty verified on `TKT-011` (student discounts / crypto refunds): Round 1 RAG → Round 2 `escalate_to_human`.
 
-## 14. Screenshots
+### Week 4 — Genuine Before → After Evaluation Improvement
+- **Initial `evaluate.py` run (before fixes):**
+  - `EVAL-03` & `EVAL-08` mislabeled `shipping` instead of `billing` (refund/cancel on delayed/processing orders).
+  - `EVAL-07` missed `refund_policy.txt` (merged 5 sections into one chunk >220 words diluted cosine similarity) and falsely escalated.
+  - `EVAL-10..12` hit Gemini free-tier `429 RESOURCE_EXHAUSTED` (15 RPM).
+- **Fixes applied:**
+  1. Per-section focused chunking in `rag.py`.
+  2. Explicit category tie-break rule in `SYSTEM_PROMPT_WEEK3`.
+  3. HTTP `429` retry-with-backoff in `triage_agent.py` + 6s pacing in `evaluate.py`.
+- **Re-run after fixes (`python evaluate.py`, exit code `0`):**
+  - **`EVAL ACCURACY: 12/12 (100.0%) | API=True | GUARDRAIL=True`**
+  - `GET /health` → `200`, empty `POST /triage` → `422`
+  - Zero-tool policy guardrail → `guardrail=True, escalated=True`
+  - Live `POST /triage` → **`HTTP 200`**
+  - Live `POST /triage/batch` (stretch goal) → **`HTTP 200 | count=2 | total_ms=24215.3`**
 
-### 1. Project Structure & Security Layout
-![Project Structure](docs/screenshots/01-project-structure.png)
+---
 
-### 2. Gemini Function Calling (`A123`)
-![Gemini Function Calling](docs/screenshots/02-gemini-tool-calling.png)
+## Known Limitations
 
-### 3. Python Tool Execution & Grounded Response (`A123`)
-![Python Tool Execution](docs/screenshots/03-python-tool-execution.png)
+- Orders, tickets, and policies are synthetic local fixtures (no live SQL/CRM database).
+- Gemini free tier caps requests at 15 RPM; production deployments should use paid tier quotas and async task queues.
+- Request logging writes locally to `logs/triage_log.jsonl` (excluded by `.gitignore`).
 
-### 4. Unknown Order Handling (`XYZ999`)
-![Unknown Order Handling](docs/screenshots/04-unknown-order-handling.png)
+---
 
-### 5. Intelligent Tool Selection (No Unnecessary Tool Call)
-![No Unnecessary Tool Call](docs/screenshots/05-no-unnecessary-tool-call.png)
+## Evidence Screenshots (Weeks 1–4)
 
-## 15. Future Improvements
+### Week 1 — Single-Tool Function Calling
+![W1 Project Structure](docs/screenshots/01-project-structure.png)
+![W1 Gemini Tool Calling](docs/screenshots/02-gemini-tool-calling.png)
+![W1 Python Tool Execution](docs/screenshots/03-python-tool-execution.png)
+![W1 Unknown Order Handling](docs/screenshots/04-unknown-order-handling.png)
+![W1 No Unnecessary Tool Call](docs/screenshots/05-no-unnecessary-tool-call.png)
 
-- Week 2: Multi-tool triage agent (`lookup_customer`, `create_ticket`, `check_refund_policy`).
-- Week 3: RAG over policy documents for grounded support replies.
-- Week 4: FastAPI wrapper, automated evaluation suite, and input/output guardrails.
+### Week 2 — Multi-Tool Triage Agent
+![W2 Multi-Tool Triage](docs/screenshots/week2-01-multi-tool-triage.png)
+![W2 Safety Cap and Fix](docs/screenshots/week2-02-safety-cap-and-fix.png)
+
+### Week 3 — RAG Policy Grounding
+![W3 RAG Cache and Sensitivity](docs/screenshots/week3-01-rag-cache-and-sensitivity.png)
+![W3 Policy Grounded Replies](docs/screenshots/week3-02-policy-grounded-replies.png)
+
+### Week 4 — FastAPI, Evals & Guardrails
+![W4 Eval Before After](docs/screenshots/week4-01-eval-before-after.png)
+![W4 API and Guardrails](docs/screenshots/week4-02-api-and-guardrails.png)
+
+---
+
+## Security Practices
+
+- API keys loaded via `load_dotenv(override=False)`; never printed or hardcoded.
+- `.env`, `logs/`, `*.jsonl`, `policy_embeddings_cache.json`, and `__pycache__/` excluded by `.gitignore`.
+- `format_safe_error()` strips secrets and raw stack traces from API responses and logs.

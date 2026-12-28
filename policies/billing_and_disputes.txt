@@ -1,0 +1,10 @@
+TicketPilot Store — Billing & Disputes Policy (Effective 2026)
+
+1. Duplicate Charges:
+Occasionally a card issuer places a temporary pending authorization alongside the settled charge. Pending authorizations drop off automatically within 3 to 5 business days. If two settled charges appear for the same order ID, support must escalate the ticket to Tier-2 Billing so the duplicate charge is refunded within 3 business days.
+
+2. Invoices & Receipts:
+GST-compliant PDF invoices are emailed automatically within 24 hours after an order ships. Customers requesting a revised invoice name or address must be escalated to Tier-2 Billing.
+
+3. Chargebacks:
+Before filing a bank chargeback, customers are encouraged to contact TicketPilot support so duplicate charges or unshipped orders can be resolved directly without bank dispute delays.

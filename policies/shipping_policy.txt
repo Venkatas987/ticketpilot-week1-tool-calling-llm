@@ -1,0 +1,16 @@
+TicketPilot Store — Shipping & Delivery Policy (Effective 2026)
+
+1. Standard Dispatch Time:
+Orders in "Processing" status are packed and handed to our courier partner within 1 to 2 business days (Monday through Friday, excluding public holidays).
+
+2. Delivery Estimates & Tracking:
+Once shipped, customers receive a carrier tracking number by email. Standard delivery takes 3 to 5 business days for metro cities and 5 to 7 business days for non-metro locations.
+
+3. Missed Delivery Attempts:
+When an order is "Out for Delivery", the courier makes up to 3 delivery attempts over 3 consecutive business days. If all 3 attempts fail, the parcel is returned to our warehouse and a full refund is processed within 5 to 7 business days after warehouse receipt.
+
+4. Delayed Shipments:
+If tracking shows no movement for 48 hours or delivery exceeds 5 calendar days past the estimated delivery date, customers may request a free priority reshipment or a full refund under the Refund Policy.
+
+5. Missing or Unrecognized Order IDs:
+If an order ID cannot be found in our tracking portal, support must not invent a delivery status. Ask the customer to double-check the order ID format (for example, A123) or escalate to a human specialist with their checkout confirmation email.

@@ -1,0 +1,86 @@
+[
+  {
+    "ticket_id": "TKT-001",
+    "subject": "Where is my laptop order A123?",
+    "body": "Hi, I ordered a laptop under order A123 last week. Can you check its current shipping status and when it should arrive?",
+    "customer_email": "rahul@example.com",
+    "order_id": "A123"
+  },
+  {
+    "ticket_id": "TKT-002",
+    "subject": "Refund request for cancelled mouse order F303",
+    "body": "My order F303 for an Ergonomic Mouse was cancelled. Am I eligible for a refund and how long will the refund take?",
+    "customer_email": "sneha@example.com",
+    "order_id": "F303"
+  },
+  {
+    "ticket_id": "TKT-003",
+    "subject": "Delayed dock — want a refund or update",
+    "body": "Order E202 (USB-C Docking Station) shows as Delayed. Can you check its delivery status and tell me if I qualify for a refund under your refund policy?",
+    "customer_email": "kabir@example.com",
+    "order_id": "E202"
+  },
+  {
+    "ticket_id": "TKT-004",
+    "subject": "Double charge on my invoice",
+    "body": "I was charged twice on my credit card statement for order D101 yesterday. Please check my billing issue and explain your dispute process.",
+    "customer_email": "ananya@example.com",
+    "order_id": "D101"
+  },
+  {
+    "ticket_id": "TKT-005",
+    "subject": "Checkout page crashes with HTTP 500",
+    "body": "Whenever I click Pay Now on the mobile app, the checkout page crashes with an error 500 and freezes. I cannot complete my purchase.",
+    "customer_email": "dev@example.com",
+    "order_id": null
+  },
+  {
+    "ticket_id": "TKT-006",
+    "subject": "Keyboard order B456 delivery timing",
+    "body": "Can you verify whether order B456 is out for delivery today? What is the shipping rule if I miss the courier?",
+    "customer_email": "priya@example.com",
+    "order_id": "B456"
+  },
+  {
+    "ticket_id": "TKT-007",
+    "subject": "Want to return delivered headphones D101",
+    "body": "I received my headphones (order D101) on 24 December 2026 and want to return them for a full refund. Am I within the return window?",
+    "customer_email": "ananya@example.com",
+    "order_id": "D101"
+  },
+  {
+    "ticket_id": "TKT-008",
+    "subject": "Order C789 still processing — can I cancel?",
+    "body": "My 27-inch 4K monitor order C789 is still processing. Can you check the status and tell me if I can cancel it for a refund before it ships?",
+    "customer_email": "rohan@example.com",
+    "order_id": "C789"
+  },
+  {
+    "ticket_id": "TKT-009",
+    "subject": "Missing order XYZ999",
+    "body": "I tried tracking order XYZ999 but the portal shows nothing. Can you look it up and tell me what to do next?",
+    "customer_email": "meera@example.com",
+    "order_id": "XYZ999"
+  },
+  {
+    "ticket_id": "TKT-010",
+    "subject": "Login button unresponsive on Safari",
+    "body": "The login button does not respond on macOS Safari 18 after resetting my password. Clearing cookies did not fix this bug.",
+    "customer_email": "vikram@example.com",
+    "order_id": null
+  },
+  {
+    "ticket_id": "TKT-011",
+    "subject": "Do you offer student discounts or crypto refunds?",
+    "body": "Quick question: do you offer a university student discount code, and can I receive refunds in cryptocurrency like Bitcoin?",
+    "customer_email": "tanya@example.com",
+    "order_id": null
+  },
+  {
+    "ticket_id": "TKT-012",
+    "subject": "General question about gift wrapping",
+    "body": "Hello, do you happen to have anything nice I could send? Just checking in with a quick general message.",
+    "customer_email": "arjun@example.com",
+    "order_id": null
+  }
+]

@@ -1,0 +1,14 @@
+TicketPilot Store — Human Escalation Policy (Effective 2026)
+
+1. When to Escalate Immediately:
+Escalate a ticket to a Tier-2 human support specialist whenever:
+- The customer reports a payment dispute, duplicate charge, or unauthorized transaction.
+- A technical bug blocks checkout, payment, or account login (for example, HTTP 500 errors).
+- An order ID cannot be located after verification and the customer provides proof of purchase.
+- The triage agent has low classification confidence or lacks verified policy coverage.
+
+2. Honest Uncertainty Rule:
+Never invent policies, discounts, delivery dates, or payout methods. If a customer asks about a topic not documented in any policy file, state clearly that you cannot confirm it from available policies and offer to escalate to a human specialist.
+
+3. Response SLA After Escalation:
+Tier-2 human specialists respond within 4 business hours for urgent billing/security issues and within 1 business day for standard escalations.

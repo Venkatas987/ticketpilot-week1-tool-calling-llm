@@ -1,0 +1,122 @@
+[
+  {
+    "ticket_id": "EVAL-01",
+    "subject": "Where is my laptop order A123?",
+    "body": "Please check the shipping status and estimated delivery date of order A123.",
+    "customer_email": "rahul@example.com",
+    "order_id": "A123",
+    "expected_category": "shipping",
+    "expected_policy": null,
+    "expect_escalated": false
+  },
+  {
+    "ticket_id": "EVAL-02",
+    "subject": "Refund for cancelled order F303",
+    "body": "My order F303 was cancelled. Am I eligible for a refund and how many business days will it take?",
+    "customer_email": "sneha@example.com",
+    "order_id": "F303",
+    "expected_category": "billing",
+    "expected_policy": "refund_policy.txt",
+    "expect_escalated": false
+  },
+  {
+    "ticket_id": "EVAL-03",
+    "subject": "Delayed dock E202 refund policy",
+    "body": "Order E202 is delayed. Can I get a full refund or free priority reshipment under your policy?",
+    "customer_email": "kabir@example.com",
+    "order_id": "E202",
+    "expected_category": "billing",
+    "expected_policy": "refund_policy.txt",
+    "expect_escalated": false
+  },
+  {
+    "ticket_id": "EVAL-04",
+    "subject": "Duplicate charge on credit card",
+    "body": "I see a double charge on my card statement for order D101. What is your billing dispute policy?",
+    "customer_email": "ananya@example.com",
+    "order_id": "D101",
+    "expected_category": "billing",
+    "expected_policy": "billing_and_disputes.txt",
+    "expect_escalated": true
+  },
+  {
+    "ticket_id": "EVAL-05",
+    "subject": "Checkout crashes with HTTP 500",
+    "body": "Every time I press Pay Now the checkout page crashes with HTTP 500 and freezes.",
+    "customer_email": "dev@example.com",
+    "order_id": null,
+    "expected_category": "bug",
+    "expected_policy": null,
+    "expect_escalated": true
+  },
+  {
+    "ticket_id": "EVAL-06",
+    "subject": "Missed courier delivery on B456",
+    "body": "Order B456 is out for delivery today. How many delivery attempts will the courier make if I miss it?",
+    "customer_email": "priya@example.com",
+    "order_id": "B456",
+    "expected_category": "shipping",
+    "expected_policy": "shipping_policy.txt",
+    "expect_escalated": false
+  },
+  {
+    "ticket_id": "EVAL-07",
+    "subject": "Return delivered headphones D101",
+    "body": "I received order D101 four days ago. Can I return it for a full refund under your return window?",
+    "customer_email": "ananya@example.com",
+    "order_id": "D101",
+    "expected_category": "billing",
+    "expected_policy": "refund_policy.txt",
+    "expect_escalated": false
+  },
+  {
+    "ticket_id": "EVAL-08",
+    "subject": "Cancel processing order C789",
+    "body": "Order C789 is still processing. Can I cancel it for a refund before dispatch?",
+    "customer_email": "rohan@example.com",
+    "order_id": "C789",
+    "expected_category": "billing",
+    "expected_policy": "refund_policy.txt",
+    "expect_escalated": false
+  },
+  {
+    "ticket_id": "EVAL-09",
+    "subject": "Login button unresponsive bug",
+    "body": "The login button is completely unresponsive on Safari after resetting my password.",
+    "customer_email": "vikram@example.com",
+    "order_id": null,
+    "expected_category": "bug",
+    "expected_policy": null,
+    "expect_escalated": true
+  },
+  {
+    "ticket_id": "EVAL-10",
+    "subject": "Missing accessories on warranty return",
+    "body": "What happens to my refund if I return an item without the original cable under your warranty and return policy?",
+    "customer_email": "rohan@example.com",
+    "order_id": "C789",
+    "expected_category": "billing",
+    "expected_policy": "warranty_and_returns.txt",
+    "expect_escalated": false
+  },
+  {
+    "ticket_id": "EVAL-11",
+    "subject": "Student discount or crypto refund policy?",
+    "body": "Do you offer a student discount code or allow refunds paid in cryptocurrency?",
+    "customer_email": "tanya@example.com",
+    "order_id": null,
+    "expected_category": "billing",
+    "expected_policy": null,
+    "expect_escalated": true
+  },
+  {
+    "ticket_id": "EVAL-12",
+    "subject": "Quick vague note",
+    "body": "Hey there, just wondering about something nice for next month.",
+    "customer_email": "arjun@example.com",
+    "order_id": null,
+    "expected_category": "other",
+    "expected_policy": null,
+    "expect_escalated": true
+  }
+]
